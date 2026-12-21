@@ -1,0 +1,781 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[catalan, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{catalan}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{hyperref}
+
+\setlist[itemize]{label=-}
+
+\definecolor{accent}{RGB}{30, 64, 120}
+\definecolor{subaccent}{RGB}{70, 110, 160}
+
+\title{\textbf{Tema 3: Equacions Diferencials Ordinàries de 1r Ordre}\\
+    \large Col·l ecció de Problemes Resolts\footnote{
+        Transcripció, maquetació en
+        \LaTeX{} i elaboració de gràfics en TikZ assistida per
+        Google Gemini (2026) a
+        partir del manuscrit original.
+    }
+}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{1. EDOs separables}
+\textbf{Enunciat.} Resoleu les següents equacions i trobeu la solució
+del problema de valors inicials (PVI) que s'indica en cada cas.
+
+\begin{enumerate}[label=(\alph*)]
+    \item $y' = \dfrac{e^x}{(1+e^x)y}, \quad y(x_0) = y_0$.
+
+        \textbf{Solució.} Integrant:
+        \[
+            \int y\,dy = \int \frac{e^x}{1+e^x}\,dx \implies
+            \frac{1}{2}y^2 = \ln(1+e^x) + C,
+        \]
+        que és la solució general. Busquem la solució particular que
+        passa pel punt $(x_0, y_0)$, és a dir, que verifica $y(x_0) = y_0$:
+        \[
+            \frac{1}{2}y_0^2 = \ln(1+e^{x_0}) + C \iff C =
+            \frac{1}{2}y_0^2 - \ln(1+e^{x_0}).
+        \]
+        Aleshores, la solució particular buscada (en forma implícita) és:
+        \[
+            \frac{1}{2}(y^2 - y_0^2) = \ln\left(\frac{1+e^x}{1+e^{x_0}}\right).
+        \]
+
+    \item $yy' + (1+y^2)\sin x = 0, \quad y(0) = 1$.
+
+        \textbf{Solució.} Integrant:
+        \[
+            \int \frac{y\,dy}{1+y^2} = -\int \sin x\,dx + C \iff
+            \frac{1}{2}\ln(1+y^2) = \cos x + C.
+        \]
+        Imposant la condició inicial $y(0) = 1$:
+        \[
+            \frac{1}{2}\ln 2 = \cos(0) + C \iff C = \frac{1}{2}\ln 2 - 1.
+        \]
+        D'on:
+        \[
+            \frac{1}{2}\ln(1+y^2) = \cos x + \frac{1}{2}\ln 2 - 1
+            \iff \frac{1}{2}\ln\left(\frac{1+y^2}{2}\right) = \cos x
+            - 1 = -2\sin^2\frac{x}{2}.
+        \]
+        Aïllant $y$:
+        \[
+            1+y^2 = 2e^{-4\sin^2(x/2)} \implies y(x) =
+            \sqrt{2e^{-4\sin^2(x/2)} - 1},
+        \]
+        definida per a $2k\pi - 2\arcsin\sqrt{\dfrac{\ln 2}{4}} < x <
+        2k\pi + 2\arcsin\sqrt{\dfrac{\ln 2}{4}}$, amb $k \in \mathbb{Z}$.
+
+        \begin{center}
+            \begin{tikzpicture}[scale=0.85]
+                \draw[->, gray] (-5.2,0) -- (5.2,0) node[right, black] {$x$};
+                \draw[->, gray] (0,-0.4) -- (0,2.2) node[above, black] {$y$};
+                \foreach \x/\lbl in {-3.14/$-\pi$, 3.14/$\pi$} {
+                    \draw[gray] (\x,0.08) -- (\x,-0.08) node[below,
+                    black, font=\small] {\lbl};
+                }
+                \draw[gray] (0.08,1) -- (-0.08,1) node[left, black,
+                font=\small] {$1$};
+                \draw[accent, thick, domain=-0.84:0.84, samples=60]
+                plot (\x, {sqrt(max(0, 2*exp(-4*sin(\x/2 r)^2)-1))});
+                \draw[accent, thick, domain=2.30:3.98, samples=60]
+                plot (\x, {sqrt(max(0, 2*exp(-4*sin(\x/2 r)^2)-1))});
+                \draw[accent, thick, domain=-3.98:-2.30, samples=60]
+                plot (\x, {sqrt(max(0, 2*exp(-4*sin(\x/2 r)^2)-1))});
+            \end{tikzpicture}
+        \end{center}
+
+    \item $y' = y + y^2, \quad y(x_0) = y_0$.
+
+        \textbf{Solució.} Integrant:
+        \[
+            \int \frac{dy}{y(y+1)} = \int \left(\frac{1}{y} -
+            \frac{1}{y+1}\right)dy = \ln\left|\frac{y}{y+1}\right| = x + C.
+        \]
+        D'on $\dfrac{y}{y+1} = ke^x$ amb $k \in \mathbb{R}$. Aïllant
+        $y$ en funció de $x$ s'obté:
+        \[
+            y(x) = \frac{1}{\alpha e^{-x} - 1}, \quad \alpha \in \mathbb{R},
+        \]
+        amb $y \equiv 0$ com a solució singular (no continguda en la
+        família donada). Imposant la condició inicial $y(x_0) = y_0$ resulta:
+        \[
+            y_p(x) =
+            \begin{cases}
+                \dfrac{1}{\left(1 + \frac{1}{y_0}\right)e^{-(x-x_0)}
+                - 1} & \text{si } y_0 \neq 0, \\[10pt]
+                0 & \text{si } y_0 = 0.
+            \end{cases}
+        \]
+
+    \item $y' = 1 + \dfrac{1}{y^2}, \quad y(0) = 1$.
+
+        \textbf{Solució.} Integrant:
+        \[
+            \int \frac{dy}{1 + \frac{1}{y^2}} = \int
+            \frac{y^2}{1+y^2}\,dy = \int \left(1 -
+            \frac{1}{1+y^2}\right)dy = y - \arctan y = x + C.
+        \]
+        D'on $x(y) = y - \arctan y + C$. Imposant $y(0) = 1$, és a
+        dir $x(1) = 0$:
+        \[
+            0 = 1 - \frac{\pi}{4} + C \iff C = \frac{\pi}{4} - 1.
+        \]
+        Per tant, $x_p(y) = y - \arctan y + \dfrac{\pi}{4} - 1$.
+
+    \item $(y^2 + xy^2)y' + x^2 - yx^2 = 0, \quad y(0) = 1$.
+
+        \textbf{Solució.} Separant variables i integrant:
+        \[
+            \int \frac{y^2}{y-1}\,dy = \int \frac{x^2}{1+x}\,dx + C
+            \iff \int \left(y + 1 + \frac{1}{y-1}\right)dy = \int
+            \left(x - 1 + \frac{1}{x+1}\right)dx + C.
+        \]
+        S'arriba a la família de solucions en forma implícita:
+        \[
+            \frac{y^2}{2} + y + \ln|y-1| = \frac{x^2}{2} - x + \ln|x+1| + C,
+        \]
+        amb la solució singular $y \equiv 1$. La solució que demana
+        l'enunciat és precisament la solució singular: $y_p(x) \equiv 1$.
+
+    \item $x\sqrt{1+y^2} + yy'\sqrt{1+x^2} = 0, \quad y(0) = 1$.
+
+        \textbf{Solució.} Integrant:
+        \[
+            \int \frac{y\,dy}{\sqrt{1+y^2}} = \int
+            \frac{-x}{\sqrt{1+x^2}}\,dx + C \implies \sqrt{1+y^2} +
+            \sqrt{1+x^2} = C, \quad C > 0.
+        \]
+        Imposant la condició inicial $y(0) = 1$: $C = 1 + \sqrt{2}$. Per tant:
+        \[
+            y_p(x) = \sqrt{\left(1 + \sqrt{2} - \sqrt{1+x^2}\right)^2 - 1}.
+        \]
+
+    \item $1 + y' = e^y, \quad y(0) = 0$. \textit{(Indicació: feu el
+        canvi $u = e^y$ per calcular la integral respecte a $y$.)}
+
+        \textbf{Solució.} Amb el canvi $u = e^y$, $dy = \dfrac{du}{u}$:
+        \[
+            \int \frac{dy}{e^y - 1} = \int \frac{du}{u(u-1)} = \int
+            \left(\frac{1}{u-1} - \frac{1}{u}\right)du =
+            \ln\left|\frac{u-1}{u}\right| = \ln\left|1 - e^{-y}\right| = x + C.
+        \]
+        Aïllant $y$: $y(x) = -\ln(1 - ke^x)$, amb $k \in \mathbb{R}$.
+        Imposant $y(0) = 0$:
+        \[
+            -\ln(1 - k) = 0 \implies k = 0 \implies y_p(x) \equiv 0.
+        \]
+
+    \item $y'(x+x^2) = y - y^2, \quad y(1) = 0$.
+
+        \textbf{Solució.} Integrant:
+        \[
+            \int \frac{dy}{y-y^2} = \int \left(\frac{1}{y} +
+            \frac{1}{1-y}\right)dy = \ln\left|\frac{y}{1-y}\right| =
+            \ln\left|\frac{1}{1-y} - 1\right|,
+        \]
+        \[
+            \int \frac{dx}{x+x^2} = \int \left(\frac{1}{x} -
+            \frac{1}{1+x}\right)dx = \ln\left|\frac{x}{1+x}\right| =
+            \ln\left|1 - \frac{1}{x+1}\right|.
+        \]
+        Per tant $\dfrac{y}{1-y} = K\dfrac{x}{1+x}$ amb $K \in
+        \mathbb{R}$. Aïllant $y$:
+        \[
+            y(x) = \frac{Kx}{1 + x + Kx}.
+        \]
+        Solució singular: $y \equiv 1$. La solució del PVI amb
+        $y(1)=0$ és $y_p(x) \equiv 0$.
+
+    \item $y' = 3y^{2/3}, \quad y(x_0) = y_0$.
+
+        \textbf{Solució.} Integrant s'obté $3y^{1/3} = 3x + C$, $C
+        \in \mathbb{R}$. Aïllant $y$:
+        \[
+            y(x) = (x + \alpha)^3, \quad \alpha \in \mathbb{R}.
+        \]
+        Imposant $y(x_0) = y_0$: $(x_0 + \alpha)^3 = y_0 \iff \alpha
+        = y_0^{1/3} - x_0$. Per tant:
+        \[
+            y_p(x) = \left(x + y_0^{1/3} - x_0\right)^3.
+        \]
+        \textit{Remarca:} Si $y_0 = 0$ no hi ha unicitat de solució
+        (ja que $y \equiv 0$ també és solució).
+
+    \item $y' = y(1-y^2), \quad y(0) = 2$.
+
+        \textbf{Solució.} Descomponent en fraccions simples:
+        \[
+            \frac{1}{y(1-y^2)} = \frac{A}{y} + \frac{B}{1-y} +
+            \frac{C}{1+y} \implies A = 1, \quad B = \frac{1}{2},
+            \quad C = -\frac{1}{2}.
+        \]
+        Integrant:
+        \[
+            \int \frac{dy}{y(1-y^2)} = \ln|y| - \frac{1}{2}\ln|1-y^2|
+            = x + \alpha \implies \frac{y}{\sqrt{|1-y^2|}} = ke^x.
+        \]
+        Aïllant $y$ s'obté:
+        \[
+            y(x) = \frac{\pm 1}{\sqrt{1 + \beta e^{-2x}}}, \quad
+            \beta \in \mathbb{R},
+        \]
+        amb les solucions singulars $y \equiv 0$ i $y \equiv \pm 1$.
+        Imposant $y(0) = 2$:
+        \[
+            \frac{1}{\sqrt{1+\beta}} = 2 \iff 1+\beta = \frac{1}{4}
+            \iff \beta = -\frac{3}{4}.
+        \]
+        La solució particular buscada és:
+        \[
+            y(x) = \frac{1}{\sqrt{1 - \frac{3}{4}e^{-2x}}}.
+        \]
+\end{enumerate}
+
+\section*{2. EDOs lineals}
+\textbf{Enunciat.} Resoleu les equacions següents.
+
+\begin{enumerate}[label=(\alph*)]
+    \item $(x^2+9)y' + xy = 0$.
+
+        \textbf{Solució.} És una EDO lineal homogènia de 1r ordre
+        (separable). Integrant s'obté:
+        \[
+            y(x) = \frac{C}{\sqrt{x^2+9}}, \quad C \in \mathbb{R}.
+        \]
+
+    \item $y' + 2y = x$.
+
+        \textbf{Solució.}
+        \begin{itemize}
+            \item Solució general de l'EDO homogènia: $y_h(x) =
+                Ce^{-2x}$, $C \in \mathbb{R}$.
+            \item Solució particular de l'EDO lineal: $y_p(x) =
+                \dfrac{1}{2}x - \dfrac{1}{4}$.
+            \item Solució general: $y(x) = Ce^{-2x} + \dfrac{1}{2}x -
+                \dfrac{1}{4}$, $C \in \mathbb{R}$.
+        \end{itemize}
+
+    \item $2xy' - y = 3x^2$ per a $x > 0$.
+
+        \textbf{Solució.}
+        \begin{itemize}
+            \item Solució general de l'EDO homogènia: $y_h(x) =
+                C\sqrt{x}$, $x > 0$, $C \in \mathbb{R}$.
+            \item Solució particular de l'EDO lineal: $y_p(x) = x^2$.
+            \item Solució general: $y(x) = C\sqrt{x} + x^2$, $C \in \mathbb{R}$.
+        \end{itemize}
+
+    \item $y' + y\cos x = \sin x \cos x$. \textit{(Indicació:
+        integreu per parts.)}
+
+        \textbf{Solució.}
+        \begin{itemize}
+            \item Solució general de l'EDO homogènia: $y_h(x) = Ce^{-\sin x}$.
+            \item Solució particular (variació de paràmetres):
+                $y_p(x) = \alpha(x)e^{-\sin x}$. Substituint a l'EDO:
+                \[
+                    \alpha'(x)e^{-\sin x} = \sin x \cos x \implies
+                    \alpha'(x) = \sin x \cos x\,e^{\sin x}.
+                \]
+                Integrant per parts: $\alpha(x) = e^{\sin x}(\sin x -
+                1)$, i llavors $y_p(x) = \sin x - 1$.
+            \item Solució general: $y(x) = Ce^{-\sin x} + \sin x -
+                1$, $C \in \mathbb{R}$.
+        \end{itemize}
+
+    \item $(x^2+2x-1)y' - (x+1)y = x-1$.
+
+        \textbf{Solució.}
+        \begin{itemize}
+            \item Solució general de l'EDO homogènia: $y_h(x) =
+                C|x^2+2x-1|^{1/2}$, $C \in \mathbb{R}$.
+            \item Solució particular de l'EDO lineal: $y_p(x) = x$.
+            \item Solució general: $y(x) = C|x^2+2x-1|^{1/2} + x$, $C
+                \in \mathbb{R}$.
+        \end{itemize}
+
+    \item $(1-x^2)y' + xy = 1$, per a $x \in (-1,1)$.
+        \textit{(Indicació: feu el canvi $x = \sin u$.)}
+
+        \textbf{Solució.}
+        \begin{itemize}
+            \item Solució general de l'EDO homogènia: $y_h(x) =
+                C\sqrt{1-x^2}$, $-1 < x < 1$, $C \in \mathbb{R}$.
+            \item Solució particular de l'EDO lineal: $y_p(x) = x$.
+            \item Solució general: $y(x) = C\sqrt{1-x^2} + x$, $x \in
+                (-1,1)$, $C \in \mathbb{R}$.
+        \end{itemize}
+
+    \item $y' - \dfrac{ny}{x+1} = e^x(1+x)^n$ amb $n \in \mathbb{N}$.
+
+        \textbf{Solució.}
+        \begin{itemize}
+            \item Solució general de l'EDO homogènia: $y_h(x) =
+                C(x+1)^n$, $C \in \mathbb{R}$.
+            \item Solució particular: $y_p(x) = \alpha(x)(x+1)^n$.
+                Derivant i substituint a l'EDO:
+                \[
+                    \alpha'(x)(1+x)^n + n\alpha(x)(x+1)^{n-1} -
+                    n\alpha(x)(x+1)^{n-1} = e^x(x+1)^n \iff \alpha'(x) = e^x.
+                \]
+                Agafant $\alpha(x) = e^x$, tenim $y_p(x) = e^x(x+1)^n$.
+            \item Solució general: $y(x) = C(x+1)^n + e^x(x+1)^n$, $C
+                \in \mathbb{R}$.
+        \end{itemize}
+\end{enumerate}
+
+\section*{3. EDOs exactes}
+\textbf{Enunciat.} Verifiqueu que les següents equacions són exactes
+i resoleu-les.
+
+\begin{enumerate}[label=(\alph*)]
+    \item $2x + \dfrac{1}{y} + \left(\dfrac{1}{y} -
+        \dfrac{x}{y^2}\right)y' = 0$.
+
+        \textbf{Solució.} $P(x,y) = 2x + \dfrac{1}{y}$, $Q(x,y) =
+        \dfrac{1}{y} - \dfrac{x}{y^2}$.
+        \[
+            \frac{\partial P}{\partial y} = -\frac{1}{y^2} =
+            \frac{\partial Q}{\partial x} \implies \text{EDO exacta.}
+        \]
+        Busquem $U(x,y) = x^2 + \dfrac{x}{y} + \varphi(y)$. Com que
+        $\dfrac{\partial U}{\partial y} = -\dfrac{x}{y^2} +
+        \varphi'(y) = \dfrac{1}{y} - \dfrac{x}{y^2}$, agafem
+        $\varphi(y) = \ln|y|$. Família de solucions implícites:
+        \[
+            x^2 + \frac{x}{y} + \ln|y| = C, \quad C \in \mathbb{R}.
+        \]
+
+    \item $x(2x^2+y^2) + y(x^2+2y^2)y' = 0$.
+
+        \textbf{Solució.} $P(x,y) = 2x^3 + xy^2$, $Q(x,y) = yx^2 + 2y^3$.
+        \[
+            \frac{\partial P}{\partial y} = 2xy = \frac{\partial
+            Q}{\partial x} \implies \text{EDO exacta.}
+        \]
+        $U(x,y) = \dfrac{1}{2}x^4 + \dfrac{1}{2}x^2y^2 + \varphi(y)$.
+        De $\dfrac{\partial U}{\partial y} = x^2y + \varphi'(y) =
+        x^2y + 2y^3$, agafem $\varphi(y) = \dfrac{1}{2}y^4$. Família
+        de solucions implícites:
+        \[
+            \frac{1}{2}x^4 + \frac{1}{2}x^2y^2 + \frac{1}{2}y^4 = C,
+            \quad C \in \mathbb{R}.
+        \]
+
+    \item $3x^2 - 2x - y + (2y - x + 3y^2)y' = 0$.
+
+        \textbf{Solució.} $P(x,y) = 3x^2 - 2x - y$, $Q(x,y) = 2y - x + 3y^2$.
+        \[
+            \frac{\partial P}{\partial y} = -1 = \frac{\partial
+            Q}{\partial x} \implies \text{EDO exacta.}
+        \]
+        $U(x,y) = x^3 - x^2 - xy + \varphi(y)$. De $\dfrac{\partial
+        U}{\partial y} = -x + \varphi'(y) = 2y - x + 3y^2$, agafem
+        $\varphi(y) = y^2 + y^3$. Família de solucions implícites:
+        \[
+            x^3 - x^2 - xy + y^2 + y^3 = C, \quad C \in \mathbb{R}.
+        \]
+
+    \item $3x^2 + 6xy^2 + (6x^2y + 4y^3)y' = 0$.
+
+        \textbf{Solució.} $P(x,y) = 3x^2 + 6xy^2$, $Q(x,y) = 6x^2y + 4y^3$.
+        \[
+            \frac{\partial P}{\partial y} = 12xy = \frac{\partial
+            Q}{\partial x} \implies \text{EDO exacta.}
+        \]
+        Utilitzant la fórmula $U(x,y) = \displaystyle\int_a^x
+        P(t,y)\,dt + \int_b^y Q(a,t)\,dt$ amb $a = b = 0$:
+        \[
+            U(x,y) = \int_0^x (3t^2 + 6ty^2)\,dt + \int_0^y 4t^3\,dt
+            = x^3 + 3x^2y^2 + y^4.
+        \]
+        Família de solucions implícites: $x^3 + 3x^2y^2 + y^4 = C$,
+        $C \in \mathbb{R}$.
+
+    \item $\sin y + y\sin x + \dfrac{1}{x} + \left(x\cos y - \cos x +
+        \dfrac{1}{y}\right)y' = 0$.
+
+        \textbf{Solució.} $\dfrac{\partial P}{\partial y} = \cos y +
+        \sin x = \dfrac{\partial Q}{\partial x} \implies$ EDO exacta.
+        Aplicant la fórmula amb $a = b = 1$:
+        \begin{align*}
+            U(x,y) &= \int_1^x \left(\sin y + y\sin t +
+            \frac{1}{t}\right)dt + \int_1^y \left(\cos t - \cos 1 +
+            \frac{1}{t}\right)dt \\
+            &= x\sin y - y\cos x + \ln|x| + \ln|y| + (\cos 1 - \sin 1).
+        \end{align*}
+        Família de solucions implícites: $x\sin y - y\cos x + \ln|x|
+        + \ln|y| = C$, $C \in \mathbb{R}$.
+\end{enumerate}
+
+\section*{4. Factors integrants}
+\textbf{Enunciat.} Vegeu que en cada cas $\mu(x,y)$ és un factor
+integrant de l'equació diferencial donada i resoleu l'equació
+diferencial exacta obtinguda.
+
+\begin{enumerate}[label=(\alph*)]
+    \item $-y^2 + (x^2+xy)y' = 0, \quad \mu(x,y) = \dfrac{1}{x^2y}$.
+
+        \textbf{Solució.} $\tilde{P} = \mu P = -\dfrac{y}{x^2}$,
+        $\tilde{Q} = \mu Q = \dfrac{1}{y} + \dfrac{1}{x}$.
+        \[
+            \frac{\partial \tilde{P}}{\partial y} = -\frac{1}{x^2} =
+            \frac{\partial \tilde{Q}}{\partial x} \implies \mu \text{
+            és un f.i.}
+        \]
+        Amb $a = b = 1$:
+        \[
+            U(x,y) = \int_1^x \left(-\frac{y}{t^2}\right)dt +
+            \int_1^y \left(1 + \frac{1}{t}\right)dt = \frac{y}{x} + \ln|y| - 1.
+        \]
+        Família de solucions implícites: $\dfrac{y}{x} + \ln|y| = C$,
+        $C \in \mathbb{R}$. Solució singular: $y \equiv 0$.
+
+    \item $x^2 + 2xy - y^2 + (y^2 + 2xy - x^2)y' = 0, \quad \mu(x,y)
+        = \dfrac{1}{(x+y)^2}$.
+
+        \textbf{Solució.}
+        \[
+            \frac{\partial}{\partial y}\left(1 -
+            \frac{2y^2}{(x+y)^2}\right) = -\frac{4xy}{(x+y)^3} =
+            \frac{\partial}{\partial x}\left(1 -
+            \frac{2x^2}{(x+y)^2}\right) \quad (y \neq -x).
+        \]
+        Aplicant la fórmula amb $a = b = 0$:
+        \[
+            U(x,y) = \int_0^x \left(1 - \frac{2y^2}{(t+y)^2}\right)dt
+            + \int_0^y dt = x - y + \frac{2y^2}{x+y}.
+        \]
+        Família de solucions implícites: $x^2 + y^2 = c(x+y) \iff
+        \left(x - \frac{c}{2}\right)^2 + \left(y -
+        \frac{c}{2}\right)^2 = \frac{c^2}{2}$, que són
+        circumferències de centre $(c/2, c/2)$ i radi $|c|/\sqrt{2}$.
+        Solució singular: $y = -x$.
+\end{enumerate}
+
+\section*{5. Factors integrants depenents de $x$}
+\textbf{Enunciat.} Resoleu les següents equacions sabent que admeten
+un factor integrant que només depèn de $x$.
+
+\begin{enumerate}[label=(\alph*)]
+    \item $\dfrac{y^2}{2} + 2ye^x + (y + e^x)y' = 0$.
+
+        \textbf{Solució.} $P_y = y + 2e^x \neq e^x = Q_x$. Calculem:
+        \[
+            h(x) = \frac{P_y - Q_x}{Q} = \frac{y+e^x}{y+e^x} = 1
+            \implies \mu(x) = e^{\int 1\,dx} = e^x.
+        \]
+        Multiplicant per $e^x$, tenim $\tilde{P} = \frac{y^2}{2}e^x +
+        2ye^{2x}$ i $\tilde{Q} = ye^x + e^{2x}$, que és exacta.
+        Integrant obtenim la família de solucions implícites:
+        \[
+            y^2e^x + 2ye^{2x} = C, \quad C \in \mathbb{R}.
+        \]
+
+    \item $x + y^2 - 2xyy' = 0$.
+
+        \textbf{Solució.} $P_y = 2y \neq -2y = Q_x$. Calculem:
+        \[
+            h(x) = \frac{P_y - Q_x}{Q} = \frac{4y}{-2xy} =
+            -\frac{2}{x} \implies \mu(x) = e^{-\int \frac{2}{x}dx} =
+            \frac{1}{x^2}.
+        \]
+        Integrant l'equació exacta $\left(\frac{1}{x} +
+        \frac{y^2}{x^2}\right) - \frac{2y}{x}y' = 0$, obtenim:
+        \[
+            \ln|x| - \frac{y^2}{x} = C, \quad C \in \mathbb{R}.
+        \]
+\end{enumerate}
+
+\section*{6. Factors integrants depenents de $y$}
+\textbf{Enunciat.} Resoleu les següents equacions sabent que admeten
+un factor integrant que només depèn de $y$.
+
+\begin{enumerate}[label=(\alph*)]
+    \item $2xy^4e^y + 2xy^3 + y + (x^2y^4e^y - x^2y^2 - 3x)y' = 0$.
+
+        \textbf{Solució.} Calculem:
+        \[
+            h(y) = \frac{Q_x - P_y}{P} = -\frac{4}{y} \implies \mu(y)
+            = e^{-\int \frac{4}{y}dy} = \frac{1}{y^4}.
+        \]
+        Multiplicant per $\mu(y) = y^{-4}$ obtenim l'EDO exacta:
+        \[
+            (2xe^y + 2xy^{-1} + y^{-3}) + (x^2e^y - x^2y^{-2} - 3xy^{-4})y' = 0.
+        \]
+        La família de solucions implícites és:
+        \[
+            x^2e^y + \frac{x^2}{y} + \frac{x}{y^3} = C, \quad C \in \mathbb{R}.
+        \]
+        \textit{Remarca:} $y = 0$ és una solució singular.
+
+    \item $2xy^2 - 3y^3 + (7 - 3xy^2)y' = 0$.
+
+        \textbf{Solució.} $P_y = 4xy - 9y^2$, $Q_x = -3y^2$. Calculem:
+        \[
+            h(y) = \frac{Q_x - P_y}{P} = \frac{-3y^2 - 4xy +
+            9y^2}{2xy^2 - 3y^3} = -\frac{2}{y} \implies \mu(y) = \frac{1}{y^2}.
+        \]
+        L'EDO exacta resultant és $(2x - 3y) + \left(\frac{7}{y^2} -
+        3x\right)y' = 0$. La solució implícita és:
+        \[
+            x^2 - 3xy - \frac{7}{y} = C, \quad C \in \mathbb{R}.
+        \]
+        \textit{Remarca:} $y = 0$ és una solució singular.
+\end{enumerate}
+
+\section*{7. Compostos granulars}
+\textbf{Enunciat.} Aboquem un compost soluble granulat esfèricament
+en un tanc d'aigua. La massa de cada gra es dissol amb una taxa de
+variació proporcional a la seva superfície. Sigui $k > 0$ la constant
+de proporcionalitat, $\rho$ la densitat del compost, $r_0$ el radi
+inicial i $r(t)$ el radi a l'instant $t$. El PVI és:
+\[
+    \frac{dr}{dt} = -\frac{k}{\rho}, \qquad r(0) = r_0.
+\]
+Resoleu el PVI. Quant temps triga aquest compost a dissoldre's?
+
+\textbf{Solució.} Integrant: $r(t) = -\dfrac{k}{\rho}t + \alpha$.
+Imposant $r(0) = r_0$ s'obté $\alpha = r_0$, per tant:
+\[
+    r(t) = r_0 - \frac{k}{\rho}t.
+\]
+El temps $\tau$ que triga a dissoldre's compleix $r(\tau) = 0$:
+\[
+    r_0 - \frac{k}{\rho}\tau = 0 \implies \tau = \frac{\rho r_0}{k}.
+\]
+
+\section*{8. Màquina llevaneus}
+\textbf{Enunciat.} Està nevant amb regularitat. A les dotze surt una
+màquina llevaneus que avança $2\,\text{km}$ la primera hora i
+$1\,\text{km}$ la segona. A quina hora ha començat a nevar? Suposeu
+que la quantitat de neu treta per unitat de temps és constant ($Q > 0$).
+
+\textbf{Solució.}
+\begin{enumerate}[label=(\alph*)]
+    \item Si neva amb regularitat, l'alçada de la neu és proporcional
+        al temps que porta nevant: $h(t) = k(t-t_0)$, on $k > 0$ i
+        $t_0$ és l'hora en què va començar a nevar.
+    \item La quantitat de neu treta en un interval $\Delta t$ és
+        $h(t)(x(t+\Delta t) - x(t)) + O(\Delta t)^2 = Q\Delta t$.
+    \item Dividint per $\Delta t$ i fent $\Delta t \to 0$: $h(t)x'(t) = Q$.
+\end{enumerate}
+Integrant $\dfrac{dx}{dt} = \dfrac{q}{t-t_0}$ (amb $q = Q/k$): $x(t)
+= q\ln(t-t_0) + \alpha$.
+Imposant $x(12) = 0$, $x(13) = 2$ i $x(14) = 3$:
+\[
+    q\ln\frac{13-t_0}{12-t_0} = 2, \qquad q\ln\frac{14-t_0}{12-t_0} = 3.
+\]
+Dividint: $\left(\dfrac{13-t_0}{12-t_0}\right)^3 =
+\left(\dfrac{14-t_0}{12-t_0}\right)^2$. Posant $x = 13 - t_0$:
+\[
+    x^3 = (x-1)(x+1)^2 = x^3 + x^2 - x - 1 \iff x^2 - x - 1 = 0.
+\]
+Prenent la solució positiva $x = \dfrac{1+\sqrt{5}}{2}$ (ja que $t_0 < 12$):
+\[
+    t_0 = 13 - \frac{1+\sqrt{5}}{2} \approx 11.38197 \quad (\text{cap
+    a les } 11\text{h } 23\text{m}).
+\]
+
+\section*{9. Llei de Torricelli}
+\textbf{Enunciat.} Tenim un dipòsit d'alçada $h_0$ ple d'aigua amb un
+forat d'àrea $a$ al fons. El PVI és:
+\[
+    A(h(t))\frac{dh}{dt}(t) = -a\sqrt{2gh(t)}, \qquad h(0) = h_0.
+\]
+
+\begin{center}
+    \begin{tikzpicture}[scale=0.85]
+        % Cilindre
+        \draw[thick] (0,0) rectangle (2,2.5);
+        \draw[thick] (1,2.5) ellipse (1 and 0.25);
+        \draw[thick, dashed] (1,0) ellipse (1 and 0.25);
+        \draw[<->] (-0.4,0) -- (-0.4,2.5) node[midway, left] {$h_0$};
+        \draw[<->] (1,2.5) -- (2,2.5) node[midway, above] {$r_0$};
+        \node[below] at (1,-0.3) {(a) Dipòsit cilíndric};
+        % Con
+        \draw[thick] (6,0) -- (5,2.5) -- (7,2.5) -- cycle;
+        \draw[thick] (6,2.5) ellipse (1 and 0.25);
+        \draw[<->] (4.6,0) -- (4.6,2.5) node[midway, left] {$h_0$};
+        \draw[<->] (6,2.5) -- (7,2.5) node[midway, above] {$r_0$};
+        \node[below] at (6,-0.3) {(b) Dipòsit cònic invertit};
+    \end{tikzpicture}
+\end{center}
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Dipòsit cilíndric} ($A_0 = \pi r_0^2$):
+        \[
+            h^{-1/2}\frac{dh}{dt} = -\frac{a\sqrt{2g}}{A_0} \implies
+            2h^{1/2}(t) = -\frac{a\sqrt{2g}}{A_0}t + \alpha.
+        \]
+        Amb $h(0) = h_0$, $\alpha = 2h_0^{1/2}$, d'on:
+        \[
+            h(t) = \left(h_0^{1/2} -
+            \frac{a}{A_0}\sqrt{\frac{g}{2}}\,t\right)^2.
+        \]
+        Es buida quan $h(t_*) = 0 \implies t_* =
+        \dfrac{A_0}{a}\sqrt{\dfrac{2h_0}{g}}$. Per a $t = t_*/2$:
+        \[
+            h_1 = h\left(\frac{t_*}{2}\right) = \left(h_0^{1/2} -
+            \frac{1}{2}h_0^{1/2}\right)^2 = \frac{h_0}{4}.
+        \]
+
+    \item \textbf{Dipòsit cònic invertit} ($\dfrac{r}{h} =
+        \dfrac{r_0}{h_0}$, $A_0 = \pi r_0^2$):
+        \[
+            h^{3/2}\frac{dh}{dt} = -\frac{ah_0^2}{A_0}\sqrt{2g}
+            \implies \frac{2}{5}h^{5/2}(t) =
+            -\frac{ah_0^2}{A_0}\sqrt{2g}\,t + \frac{2}{5}h_0^{5/2}.
+        \]
+        Aïllant: $h(t) = \left(h_0^{5/2} -
+        \dfrac{5ah_0^2}{A_0}\sqrt{\dfrac{g}{2}}\,t\right)^{2/5}$. Es
+        buida a $t_* = \dfrac{A_0}{5a}\sqrt{\dfrac{2h_0}{g}}$. Per a
+        $t = t_*/2$:
+        \[
+            h_1 = h\left(\frac{t_*}{2}\right) =
+            \left(\frac{h_0^{5/2}}{2}\right)^{2/5} = \frac{h_0}{\sqrt[5]{4}}.
+        \]
+\end{enumerate}
+
+\section*{10. Velocitat terminal}
+\textbf{Enunciat.} Un paracaigudista de massa $m$ cau sota l'acció de
+la gravetat $g$ i una fricció proporcional al quadrat de la velocitat
+($k > 0$). El PVI és:
+\[
+    v' = g - \frac{k}{m}v^2, \qquad v(0) = 0.
+\]
+
+\textbf{Solució.} Definim $v_* = \sqrt{\dfrac{mg}{k}}$. L'equació
+s'escriu $v' = \dfrac{k}{m}(v_*^2 - v^2)$. Integrant per fraccions simples:
+\[
+    \frac{1}{2v_*}\ln\left|\frac{v_*+v}{v_*-v}\right| = \frac{k}{m}t
+    + C \implies \frac{v_*+v}{v_*-v} = \alpha e^{\frac{2k}{m}v_* t}.
+\]
+Imposant $v(0) = 0$ obtenim $\alpha = 1$, i aïllant $v(t)$:
+\[
+    v(t) = v_* \frac{1 - e^{-2\sqrt{\frac{kg}{m}}\,t}}{1 +
+    e^{-2\sqrt{\frac{kg}{m}}\,t}}.
+\]
+Com que $f'(t) > 0$, és estrictament creixent i
+$\displaystyle\lim_{t\to+\infty} v(t) = v_* = \sqrt{\frac{mg}{k}}$.
+
+\section*{11. Desintegració radioactiva}
+\textbf{Enunciat.} A partir de $\dfrac{dN}{dt} = -\lambda N$,
+demostreu que si $N_1 = N(t_1)$ i $N_2 = N(t_2)$, la semivida $s$ ve donada per:
+\[
+    s = \frac{(t_2-t_1)\ln 2}{\ln(N_1/N_2)}.
+\]
+
+\textbf{Solució.} La solució general és $N(t) = N_0
+e^{-\lambda(t-t_0)}$. Per definició de semivida, $N(t_0+s) =
+\dfrac{N_0}{2} \implies \lambda = \dfrac{\ln 2}{s}$. Dividint $N_1$ entre $N_2$:
+\[
+    \frac{N_1}{N_2} = e^{\frac{\ln 2}{s}(t_2-t_1)} \implies
+    \ln\frac{N_1}{N_2} = \frac{\ln 2}{s}(t_2-t_1) \implies s =
+    \frac{(t_2-t_1)\ln 2}{\ln(N_1/N_2)}.
+\]
+
+\section*{12. Datació per carboni 14}
+\textbf{Enunciat.} Una mostra de carbó de les coves de Lascaux donava
+l'any 1950 una mitjana de $0.97$ desintegracions de ${}^{14}\text{C}$
+per minut i gram, mentre que els arbres vius en donen $6.68$. Estimeu
+la data de les pintures sabent que la semivida del ${}^{14}\text{C}$
+és $5730 \pm 40$ anys.
+
+\textbf{Solució.} Amb $\lambda = \dfrac{\ln 2}{s}$ i $t_0$ la data de
+les pintures:
+\[
+    e^{\lambda(t_0 - 1950)} = \frac{0.97}{6.68} \implies t_0 = 1950 +
+    \frac{s}{\ln 2}\ln\frac{0.97}{6.68}.
+\]
+\begin{itemize}
+    \item Per a $s_1 = 5770$: $t_0 \approx -14112.48$ ($16062.48$ BP).
+    \item Per a $s_2 = 5690$: $t_0 \approx -13889.77$ ($15839.77$ BP).
+\end{itemize}
+Les pintures foren fetes entre el $14112$ i el $13890$ aC.
+
+\section*{13. Llei de refredament de Newton}
+\textbf{Enunciat.} $\dfrac{dT}{dt} = -k(T - T_*)$. A mitjanit
+($t=24$) el cadàver de Sir Baskerville estava a $32^\circ\text{C}$;
+al cap d'una hora ($t=25$) a $30.5^\circ\text{C}$. Temperatura
+ambient $T_* = 16^\circ\text{C}$ i temperatura normal en vida
+$36.5^\circ\text{C}$. A quina hora fou assassinat?
+
+\textbf{Solució.} $T(t) - 16 = \alpha e^{-k(t-t_0)}$. De $T(t_0) =
+36.5$ resulta $\alpha = 20.5$. Dividint $T(24)-16$ entre $T(25)-16$:
+\[
+    \frac{16}{14.5} = e^k \implies k = \ln\frac{16}{14.5}.
+\]
+Aïllant $t_0$:
+\[
+    t_0 = 24 + \frac{\ln(16/20.5)}{\ln(16/14.5)} \approx 21.4824
+    \quad (21\text{h } 29\text{m}).
+\]
+
+\section*{14. Concentració de clor}
+\textbf{Enunciat.} Un dipòsit de $V$ litres ple d'aigua pura rep un
+cabal $r\,\text{l/min}$ amb concentració $e\,\text{mg/l}$ i en surt
+el mateix cabal. Siguin $c(t)$ la concentració i $s(t)$ la massa total de clor.
+
+\begin{enumerate}[label=(\alph*)]
+    \item $c(t) = \dfrac{s(t)}{V}$.
+    \item El PVI és $\dfrac{ds}{dt} = re - \dfrac{r}{V}s =
+        \dfrac{r}{V}(Ve - s)$, amb $s(0) = 0$. Resolent-lo:
+        \[
+            s(t) = Ve\left(1 - e^{-\frac{r}{V}t}\right), \qquad c(t)
+            = e\left(1 - e^{-\frac{r}{V}t}\right).
+        \]
+    \item $\displaystyle\lim_{t\to\infty} c(t) = e$. A llarg termini,
+        la concentració del dipòsit iguala la de l'aigua que hi entra.
+    \item Aïllant $t$: $t = -\dfrac{V}{r}\ln\left(1 -
+        \dfrac{c(t)}{e}\right)$. Per a $V = 2000$, $r = 10$, $e = 2$
+        i $c_{\max} = 1.5$:
+        \[
+            t = -200\ln\left(1 - \frac{1.5}{2}\right) = 400\ln 2
+            \approx 277.26\,\text{min}.
+        \]
+        Si $e = 1 < 1.5$, l'aigua mai deixa de ser potable.
+\end{enumerate}
+
+\section*{15. Airbus A380}
+\textbf{Enunciat.} Pes buit $276.8\,\text{t}$, càrrega típica
+$66.4\,\text{t}$, combustible màxim $248\,\text{t}$, reserva
+$30\,\text{t}$. A velocitat de creuer ($900\,\text{km/h}$) consumeix
+$28\,\text{kg}$ per tona de pes i hora. Quin és l'abast màxim?
+
+\textbf{Solució.} El pes sense combustible és $276.8 + 66.4 =
+343.2\,\text{t}$. Sigui $c(t)$ el combustible a l'instant $t$:
+\[
+    \frac{dc}{dt} = -0.028(343.2 + c), \qquad c(0) = 248.
+\]
+Resolent l'EDO:
+\[
+    c(t) = (248 + 343.2)e^{-0.028t} - 343.2 = 591.2e^{-0.028t} - 343.2.
+\]
+La durada del vol $\tau$ fins a la reserva de $30\,\text{t}$ compleix
+$c(\tau) = 30$:
+\[
+    \tau = \frac{1}{0.028}\ln\left(\frac{591.2}{373.2}\right) \approx
+    16.4179\,\text{h} \approx 16\text{h } 25\text{m}.
+\]
+Aleshores l'abast màxim és:
+\[
+    d = 900 \cdot \tau \approx 14\,776\,\text{km}.
+\]
+
+\end{document}
